@@ -31,10 +31,13 @@ export function isMobileDevice(): boolean {
   const ua = navigator.userAgent;
   const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
   // 터치 스크린 + 좁은 화면이면 모바일로 간주
+  // typeof window 대신 globalThis를 사용: webpack이 typeof window를 true로 치환해
+  // Web Worker에서 window.innerWidth 접근 시 ReferenceError가 발생하는 버그 방지
+  const g = globalThis as Record<string, unknown>;
   const isSmallScreen =
-    typeof window !== "undefined" &&
-    window.innerWidth <= 768 &&
-    "ontouchstart" in window;
+    typeof g["innerWidth"] === "number" &&
+    (g["innerWidth"] as number) <= 768 &&
+    "ontouchstart" in globalThis;
   return isMobileUA || isSmallScreen;
 }
 
