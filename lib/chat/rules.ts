@@ -5,8 +5,6 @@ interface RuleCategory {
   responses: Record<Language, string[]>;
 }
 
-// 룰은 최소화 — 인사/자기소개처럼 AI가 답해도 의미 없는 것만 처리
-// 나머지는 모두 AI 모델로 보냄
 const RULE_CATEGORIES: RuleCategory[] = [
   // 인사 (메시지 전체가 인사인 경우만)
   {
@@ -15,19 +13,20 @@ const RULE_CATEGORIES: RuleCategory[] = [
     ],
     responses: {
       ko: [
-        "안녕하세요~! 저는 덤봇이에요 😊 뭐든 물어보세요!",
-        "어서오세요!! 반가워요 🐣 오늘 기분이 어때요?",
-        "안뇽안뇽~! 뭐가 궁금하세요?",
+        "ㅎㅇㅎㅇ 저 덤봇임 ㅋㅋ 뭐 궁금한 거 있어요?",
+        "오 왔군요 반가워요 😊 뭐든 물어보셈",
+        "안녕하세요~ 저 여기 있음 ㅇㅇ 뭐가 궁금하세요?",
+        "ㅎㅇ~ 오늘 기분 어때요?",
       ],
       en: [
-        "Heyyyy! I'm DumbBot 😊 Ask me anything!",
-        "Hello hello~! Nice to meet you 🐣",
-        "Hi hi! What are you curious about?",
+        "heyyy what's up 😊 ask me anything lol",
+        "hello hello~ I'm DumbBot, nice to meet you!",
+        "hi! what's on your mind?",
       ],
     },
   },
 
-  // 자기소개 (짧은 질문만)
+  // 자기소개
   {
     patterns: [
       /^(너 누구야|넌 누구|이름이 뭐야|이름 뭐야|뭐야 너)[\s?]*$/i,
@@ -35,12 +34,12 @@ const RULE_CATEGORIES: RuleCategory[] = [
     ],
     responses: {
       ko: [
-        "저는 덤봇이에요! 🤖 살짝 멍청하지만 열심히 하고 있어요!",
-        "덤봇이라고 해요~ 완전 똑똑하지는 않지만 최선을 다해요 😅",
+        "저요? 덤봇이요 ㅋㅋ 약간 멍청한 AI인데 그래도 열심히 함 ㅇㅇ",
+        "덤봇이라고 함 😅 ㄹㅇ로 좀 바보긴 한데 최선을 다하는 중",
       ],
       en: [
-        "I'm DumbBot! 🤖 A little dumb, but I try my best!",
-        "They call me DumbBot~ Not the sharpest, but I give it my all 😅",
+        "I'm DumbBot lol, a slightly dumb AI but I try my best!",
+        "DumbBot here~ a bit ditzy but genuinely trying 😅",
       ],
     },
   },

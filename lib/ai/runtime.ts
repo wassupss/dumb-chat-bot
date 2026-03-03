@@ -20,5 +20,33 @@ export function hasSharedArrayBuffer(): boolean {
 
 export function getNumThreads(): number {
   if (!hasSharedArrayBuffer()) return 1;
+  // 모바일은 스레드 수 제한 (메모리 압박 완화)
+  if (isMobileDevice()) return 1;
   return Math.max(1, (navigator.hardwareConcurrency ?? 2) - 1);
+}
+
+/** 모바일 기기 감지 (UA + 화면 크기 이중 체크) */
+export function isMobileDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
+  // 터치 스크린 + 좁은 화면이면 모바일로 간주
+  const isSmallScreen =
+    typeof window !== "undefined" &&
+    window.innerWidth <= 768 &&
+    "ontouchstart" in window;
+  return isMobileUA || isSmallScreen;
+}
+
+/**
+ * 기기별 적합 dtype 선택
+ * - 모바일 WASM: q4 (가장 작음)
+ * - 데스크탑 WASM: q4
+ * - WebGPU: q4f16 (속도↑)
+ */
+type ModelDtype = "q4f16" | "q4";
+
+export function getModelDtype(backend: Backend): ModelDtype {
+  if (backend === "webgpu") return "q4f16";
+  return "q4";
 }

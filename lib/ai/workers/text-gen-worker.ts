@@ -3,7 +3,7 @@ import * as Comlink from "comlink";
 import { pipeline, env } from "@huggingface/transformers";
 import type { GenerateRequest, GenerateResult, ChatMessage } from "@/types/ai";
 import { MODELS } from "@/config/models";
-import { detectBackend, getNumThreads } from "../runtime";
+import { detectBackend, getNumThreads, isMobileDevice, getModelDtype } from "../runtime";
 
 if (env.backends.onnx.wasm) {
   env.backends.onnx.wasm.numThreads = getNumThreads();
@@ -19,6 +19,11 @@ type ProgressCallback = (progress: number) => void;
 let generator: ChatPipeline | null = null;
 let loadPromise: Promise<void> | null = null;
 
+/** 기기에 맞는 모델 ID 반환 */
+function selectModel(): string {
+  return isMobileDevice() ? MODELS.TEXT_GEN_MOBILE : MODELS.TEXT_GEN_DESKTOP;
+}
+
 const api = {
   async load(onProgress?: ProgressCallback): Promise<void> {
     if (generator) return;
@@ -26,17 +31,38 @@ const api = {
       loadPromise = (async () => {
         const backend = await detectBackend();
         const device = backend === "webgpu" ? "webgpu" : "wasm";
+        const dtype = getModelDtype(backend);
+        const modelId = selectModel();
 
-        const pipe = await pipeline("text-generation", MODELS.TEXT_GEN, {
-          device,
-          dtype: "q4",
-          progress_callback: (info: { status: string; progress?: number }) => {
-            if (info.status === "progress" && info.progress !== undefined) {
-              onProgress?.(Math.round(info.progress));
-            }
-          },
-        });
-        generator = pipe as unknown as ChatPipeline;
+        try {
+          const pipe = await pipeline("text-generation", modelId, {
+            device,
+            dtype,
+            progress_callback: (info: { status: string; progress?: number }) => {
+              if (info.status === "progress" && info.progress !== undefined) {
+                onProgress?.(Math.round(info.progress));
+              }
+            },
+          });
+          generator = pipe as unknown as ChatPipeline;
+        } catch (primaryErr) {
+          // 모바일에서 1차 모델 실패 시 → 더 작은 모델로 재시도
+          if (modelId !== MODELS.TEXT_GEN_MOBILE) {
+            console.warn("Primary model failed, falling back to mobile model:", primaryErr);
+            const fallbackPipe = await pipeline("text-generation", MODELS.TEXT_GEN_MOBILE, {
+              device: "wasm",
+              dtype: "q4",
+              progress_callback: (info: { status: string; progress?: number }) => {
+                if (info.status === "progress" && info.progress !== undefined) {
+                  onProgress?.(Math.round(info.progress));
+                }
+              },
+            });
+            generator = fallbackPipe as unknown as ChatPipeline;
+          } else {
+            throw primaryErr;
+          }
+        }
       })();
     }
     await loadPromise;

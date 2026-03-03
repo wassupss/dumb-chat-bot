@@ -21,7 +21,7 @@ export function ChatShell() {
 
   const { init: initChat, addMessage, setTyping, activeSession } = useChatStore();
   const { init: initSettings, fallbackAiEnabled, autoTts, ttsEnabled } = useSettingsStore();
-  const { setWebGpu, setTextGenStatus, setDownloadProgress } = useModelStore();
+  const { setWebGpu, setTextGenStatus, setDownloadProgress, setIsMobile } = useModelStore();
 
   const generateFnRef = useRef<((messages: ChatMessage[]) => Promise<string>) | undefined>(undefined);
   const ttsPlayRef = useRef<((text: string, lang: Language) => Promise<void>) | undefined>(undefined);
@@ -63,6 +63,10 @@ export function ChatShell() {
     if (typeof navigator !== "undefined" && "gpu" in navigator) {
       setWebGpu(true);
     }
+    // 모바일 감지
+    import("@/lib/ai/runtime").then(({ isMobileDevice }) => {
+      setIsMobile(isMobileDevice());
+    });
     // 페이지 진입 시 바로 모델 로드 시작
     startModelLoad();
   // eslint-disable-next-line react-hooks/exhaustive-deps
