@@ -8,17 +8,44 @@ import { formatTime } from "@/lib/utils/time";
 import type { Message } from "@/types/chat";
 
 /* ── Typing indicator ──────────────────────────────────────── */
+const SLOW_MESSAGES = [
+  { after: 5,  text: "잠깐만요... 생각 중이에요 🤔" },
+  { after: 12, text: "좀 오래 걸리고 있네요 ㅠㅠ 조금만 기다려줘요" },
+  { after: 25, text: "ㄹㅇ 오래 걸리는 중... 모델 첫 로딩이면 좀 걸릴 수 있어요" },
+];
+
 function TypingIndicator() {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const slowMsg = [...SLOW_MESSAGES]
+    .reverse()
+    .find((m) => elapsed >= m.after)?.text ?? null;
+
   return (
     <div className="flex items-end gap-2.5 msg-appear">
       <div className="bot-avatar bot-wobble">🤖</div>
-      <div
-        className="bubble-bot px-4 py-3 flex items-center gap-1.5"
-        style={{ minWidth: "64px" }}
-      >
-        <span className="typing-dot" />
-        <span className="typing-dot" />
-        <span className="typing-dot" />
+      <div className="flex flex-col gap-1.5">
+        <div
+          className="bubble-bot px-4 py-3 flex items-center gap-1.5"
+          style={{ minWidth: "64px" }}
+        >
+          <span className="typing-dot" />
+          <span className="typing-dot" />
+          <span className="typing-dot" />
+        </div>
+        {slowMsg && (
+          <p
+            className="text-xs px-1 msg-appear"
+            style={{ color: "var(--ink-soft)", fontFamily: "var(--font-body)" }}
+          >
+            {slowMsg}
+          </p>
+        )}
       </div>
     </div>
   );

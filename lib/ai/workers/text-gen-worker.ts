@@ -75,6 +75,8 @@ const api = {
     const output = await generator(req.messages, {
       max_new_tokens: req.maxNewTokens ?? 80,
       do_sample: false,
+      repetition_penalty: 1.3,   // 반복 루프 방지
+      no_repeat_ngram_size: 3,   // 3-gram 반복 금지
     });
 
     const msgs = output[0]?.generated_text;
